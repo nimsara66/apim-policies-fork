@@ -1,0 +1,30 @@
+{
+  "category": "Mediation",
+  "name": "LLMCost",
+  "version": "v1.0",
+  "displayName": "LLM Cost",
+  "description": "Calculates the monetary cost of LLM API requests and responses and exposes the cost value in context properties for downstream policy enforcement (such as rate limiting).",
+  "policyAttributes": [
+    {
+      "name": "pricingFile",
+      "displayName": "Pricing File Path",
+      "description": "The path to the model pricing JSON file containing cost rates for LLM providers.",
+      "validationRegex": "^.+$",
+      "type": "String",
+      "required": false
+    }
+  ],
+  "applicableFlows": [
+    "request",
+    "response"
+  ],
+  "supportedGateways": [
+    "Synapse"
+  ],
+  "supportedApiTypes": [
+    {
+      "apiType": "HTTP",
+      "subType": "AIAPI"
+    }
+  ]
+}
