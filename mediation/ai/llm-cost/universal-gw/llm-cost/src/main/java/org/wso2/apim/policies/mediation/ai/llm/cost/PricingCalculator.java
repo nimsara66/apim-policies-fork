@@ -28,6 +28,17 @@ public class PricingCalculator {
             "vertex_ai/"
     };
 
+    // Provider calculators are stateless, so a single shared instance per provider is
+    // reused across all requests instead of allocating one per response.
+    private static final ProviderCalculator OPENAI_CALCULATOR = new OpenAICalculator();
+    private static final ProviderCalculator ANTHROPIC_CALCULATOR = new AnthropicCalculator();
+    private static final ProviderCalculator GEMINI_CALCULATOR = new GeminiCalculator();
+    private static final ProviderCalculator MISTRAL_CALCULATOR = new MistralCalculator();
+
+    private PricingCalculator() {
+        // Utility class; not meant to be instantiated.
+    }
+
     /**
      * selectCalculator returns the appropriate provider calculator.
      */
@@ -37,9 +48,9 @@ public class PricingCalculator {
         }
         switch (provider.toLowerCase(Locale.US)) {
             case "openai":
-                return new OpenAICalculator();
+                return OPENAI_CALCULATOR;
             case "anthropic":
-                return new AnthropicCalculator();
+                return ANTHROPIC_CALCULATOR;
             case "gemini":
             case "vertex_ai":
             case "vertex_ai-language-models":
@@ -47,9 +58,9 @@ public class PricingCalculator {
             case "vertex_ai-code-chat-models":
             case "vertex_ai-vision-models":
             case "vertex_ai-embedding-models":
-                return new GeminiCalculator();
+                return GEMINI_CALCULATOR;
             case "mistral":
-                return new MistralCalculator();
+                return MISTRAL_CALCULATOR;
             default:
                 return null;
         }
@@ -98,7 +109,9 @@ public class PricingCalculator {
             return pricingMap.get(candidate);
         }
         // Progressive suffix stripping: "gpt-4o-2024-11-20" -> "gpt-4o-2024-11" -> "gpt-4o-2024" -> "gpt-4o"
-        String[] parts = candidate.split("-");
+        // The -1 limit preserves trailing empty segments so a name ending in '-' strips the
+        // same number of levels as the reference implementation.
+        String[] parts = candidate.split("-", -1);
         for (int i = parts.length - 1; i >= 1; i--) {
             StringBuilder sb = new StringBuilder();
             for (int j = 0; j < i; j++) {

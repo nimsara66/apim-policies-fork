@@ -72,9 +72,12 @@ public class GeminiCalculator implements ProviderCalculator {
         
         long audioOut = extractModalityTokens(candidatesTokensDetails, "AUDIO");
         long imageOut = extractModalityTokens(candidatesTokensDetails, "IMAGE");
-        
-        long liveAudioOut = extractModalityTokens(responseTokensDetails, "AUDIO");
-        if (liveAudioOut > 0) {
+
+        // Gemini Live reports output audio in responseTokensDetails instead of
+        // candidatesTokensDetails. When that entry is present it is authoritative and
+        // overrides the candidates value -- including when it is explicitly zero.
+        Long liveAudioOut = findModalityTokens(responseTokensDetails, "AUDIO");
+        if (liveAudioOut != null) {
             audioOut = liveAudioOut;
         }
         
@@ -129,17 +132,36 @@ public class GeminiCalculator implements ProviderCalculator {
         return usage;
     }
     
+    /**
+     * Returns the token count for the given modality, or 0 when the modality is absent.
+     */
     private long extractModalityTokens(JsonArray arr, String modality) {
-        if (arr == null) return 0;
+        Long value = findModalityTokens(arr, modality);
+        return value != null ? value : 0L;
+    }
+
+    /**
+     * Finds the token count for the given modality, or {@code null} when the modality is
+     * not present at all. Distinguishing "absent" from "zero" matters for the Gemini Live
+     * responseTokensDetails override.
+     *
+     * <p>When a modality appears more than once the last occurrence wins, matching the
+     * reference implementation.</p>
+     */
+    private Long findModalityTokens(JsonArray arr, String modality) {
+        if (arr == null) {
+            return null;
+        }
+        Long value = null;
         for (JsonElement el : arr) {
             if (el.isJsonObject()) {
                 JsonObject obj = el.getAsJsonObject();
                 if (obj.has("modality") && modality.equals(getString(obj, "modality"))) {
-                    return getLong(obj, "tokenCount");
+                    value = getLong(obj, "tokenCount");
                 }
             }
         }
-        return 0;
+        return value;
     }
     
     private long getLong(JsonObject obj, String member) {

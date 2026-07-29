@@ -6,11 +6,28 @@
   "description": "Calculates the monetary cost of LLM API requests and responses and exposes the cost value in context properties for downstream policy enforcement (such as rate limiting).",
   "policyAttributes": [
     {
+      "name": "pricingUrl",
+      "displayName": "Pricing Remote URL",
+      "description": "The remote HTTP/HTTPS URL to fetch the model pricing JSON file dynamically.",
+      "validationRegex": "^(https?://.+)?$",
+      "type": "String",
+      "required": false
+    },
+    {
       "name": "pricingFile",
       "displayName": "Pricing File Path",
-      "description": "The path to the model pricing JSON file containing cost rates for LLM providers.",
-      "validationRegex": "^.+$",
+      "description": "The path to a local model pricing JSON file.",
+      "validationRegex": "^.*$",
       "type": "String",
+      "required": false
+    },
+    {
+      "name": "exposeCostHeaders",
+      "displayName": "Expose Cost in Response Headers",
+      "description": "When enabled, the calculated cost is also returned to the API consumer as the 'x-llm-cost' and 'x-llm-cost-status' response headers. Disabled by default, since the cost of serving a request is operator information. Downstream policies should read the message context properties instead.",
+      "type": "Boolean",
+      "allowedValues": [],
+      "defaultValue": "false",
       "required": false
     }
   ],

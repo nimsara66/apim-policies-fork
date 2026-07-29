@@ -51,10 +51,16 @@ public class AnthropicCalculator implements ProviderCalculator {
             }
         }
         
-        inputTokens = getLong(usageObj, "input_tokens", getLong(msgUsageObj, "input_tokens", 0));
-        outputTokens = getLong(usageObj, "output_tokens", getLong(msgUsageObj, "output_tokens", 0));
-        cacheCreationTokens = getLong(usageObj, "cache_creation_input_tokens", getLong(msgUsageObj, "cache_creation_input_tokens", 0));
-        cacheReadTokens = getLong(usageObj, "cache_read_input_tokens", getLong(msgUsageObj, "cache_read_input_tokens", 0));
+        // Anthropic may report usage in two places: a top-level "usage" object and a
+        // "message.usage" envelope. Hoist from the envelope whenever the top-level value
+        // is absent OR zero -- a present-but-zero field must not mask a real value in the
+        // envelope, otherwise the entire input side of the request is billed as free.
+        inputTokens = coalesce(getLong(usageObj, "input_tokens", 0), getLong(msgUsageObj, "input_tokens", 0));
+        outputTokens = coalesce(getLong(usageObj, "output_tokens", 0), getLong(msgUsageObj, "output_tokens", 0));
+        cacheCreationTokens = coalesce(getLong(usageObj, "cache_creation_input_tokens", 0),
+                getLong(msgUsageObj, "cache_creation_input_tokens", 0));
+        cacheReadTokens = coalesce(getLong(usageObj, "cache_read_input_tokens", 0),
+                getLong(msgUsageObj, "cache_read_input_tokens", 0));
         inferenceGeo = getString(usageObj, "inference_geo", getString(msgUsageObj, "inference_geo", ""));
         
         JsonObject cc = getObject(usageObj, "cache_creation");
@@ -114,6 +120,13 @@ public class AnthropicCalculator implements ProviderCalculator {
         return usage;
     }
     
+    /**
+     * Returns {@code primary} unless it is zero, in which case {@code fallback} is used.
+     */
+    private long coalesce(long primary, long fallback) {
+        return primary != 0 ? primary : fallback;
+    }
+
     private long getLong(JsonObject obj, String member, long fallback) {
         if (obj != null && obj.has(member) && !obj.get(member).isJsonNull()) {
             return obj.get(member).getAsLong();
