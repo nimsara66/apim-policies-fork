@@ -20,24 +20,45 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>org.wso2.apim.policies</groupId>
-    <artifactId>org.wso2.apim.policies.mediation.ai.word-count-guardrail</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <groupId>org.wso2.am.policies</groupId>
+    <artifactId>org.wso2.am.policies.mediation.ai.word-count-guardrail</artifactId>
+    <version>1.2.3-SNAPSHOT</version>
     <packaging>bundle</packaging>
     <name>WSO2 APIM Mediation Policies - Word Count Guardrail</name>
 
     <properties>
-        <maven.compiler.release>9</maven.compiler.release>
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
-        <org.apache.felix.version>3.3.0</org.apache.felix.version>
-        <synapse.version>4.0.0-wso2v131</synapse.version>
+        <org.apache.felix.version>5.1.9</org.apache.felix.version>
+        <synapse.version>4.1.0-wso2v28</synapse.version>
+        <nexus.staging.plugin.version>1.6.13</nexus.staging.plugin.version>
         <jackson.version>2.19.0</jackson.version>
-        <com.jayway.jsonpath.version>2.9.0.wso2v1</com.jayway.jsonpath.version>
+        <com.jayway.jsonpath.version>2.10.0.wso2v1</com.jayway.jsonpath.version>
         <json.orbit.version>3.0.0.wso2v6</json.orbit.version>
         <import.package.version.commons.logging>[1.2.0,2.0.0)</import.package.version.commons.logging>
         <axis2.osgi.version.range>[1.6.1, 1.7.0)</axis2.osgi.version.range>
     </properties>
+
+    <scm>
+        <connection>scm:git:https://github.com/wso2-extensions/apim-policies.git</connection>
+        <url>https://github.com/wso2-extensions/apim-policies.git</url>
+        <developerConnection>scm:git:https://github.com/wso2-extensions/apim-policies.git</developerConnection>
+        <tag>HEAD</tag>
+    </scm>
+
+    <distributionManagement>
+        <repository>
+            <id>nexus-releases</id>
+            <name>WSO2 Release Distribution Repository</name>
+            <url>https://maven.wso2.org/nexus/service/local/staging/deploy/maven2/</url>
+        </repository>
+        <snapshotRepository>
+            <id>wso2.snapshots</id>
+            <name>Apache Snapshot Repository</name>
+            <url>https://maven.wso2.org/nexus/content/repositories/snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
 
     <dependencies>
         <!-- Synapse Dependencies -->
@@ -140,6 +161,17 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.sonatype.plugins</groupId>
+                <artifactId>nexus-staging-maven-plugin</artifactId>
+                <version>${nexus.staging.plugin.version}</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <serverId>nexus-releases</serverId>
+                    <nexusUrl>https://maven.wso2.org/nexus/</nexusUrl>
+                    <autoReleaseAfterClose>true</autoReleaseAfterClose>
+                </configuration>
             </plugin>
         </plugins>
     </build>
